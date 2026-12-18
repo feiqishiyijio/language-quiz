@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>德语练习：in 的格支配</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f5f7fa;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      padding: 24px 20px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .ziel {
+      font-size: 0.95rem;
+      color: #475569;
+      background: #eef2f6;
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border-left: 4px solid #3b82f6;
+    }
+    .fortschritt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: #334155;
+      font-weight: 500;
+    }
+    .fortschritt .badge {
+      background: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .progress-bar .fill {
+      height: 6px;
+      background: #3b82f6;
+      width: 0%;
+      transition: width 0.2s;
+    }
+    .frage-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px 0;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .frage-text {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      color: #0f172a;
+      display: flex;
+      align-items: baseline;
+    }
+    .frage-nr {
+      display: inline-block;
+      background: #3b82f6;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      text-align: center;
+      line-height: 24px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .optionen {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+      word-break: break-word;
+    }
+    .option:active {
+      background: #eef2f6;
+    }
+    .option.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+    .option .buchstabe {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 13px;
+      background: white;
+      border: 1.5px solid #cbd5e1;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-right: 12px;
+      flex-shrink: 0;
+      color: #475569;
+    }
+    .option.selected .buchstabe {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: white;
+    }
+    .option .text {
+      flex: 1;
+    }
+    .option .marker {
+      font-size: 0.8rem;
+      margin-left: 8px;
+      color: #64748b;
+    }
+    .option.richtig {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .option.richtig .buchstabe {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: white;
+    }
+    .option.falsch {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+    .option.falsch .buchstabe {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: white;
+    }
+    .option.auswahl {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .option.auswahl .buchstabe {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: white;
+    }
+    .erklaerung {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #f1f5f9;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      color: #334155;
+      border-left: 4px solid #94a3b8;
+    }
+    .erklaerung.richtig-erkl {
+      border-left-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .erklaerung.falsch-erkl {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+    .erklaerung p {
+      margin-bottom: 6px;
+    }
+    .erklaerung .korrekt {
+      font-weight: 600;
+      color: #166534;
+    }
+    .erklaerung .falsch {
+      color: #991b1b;
+    }
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn {
+      flex: 1 1 auto;
+      padding: 14px 20px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-align: center;
+      min-width: 120px;
+      box-shadow: 0 4px 10px rgba(59,130,246,0.2);
+    }
+    .btn:active {
+      background: #2563eb;
+    }
+    .btn.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      box-shadow: none;
+    }
+    .btn.secondary:active {
+      background: #cbd5e1;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .ergebnis-bereich {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .ergebnis-score {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .ergebnis-detail {
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .hinweis {
+      background: #fef9c3;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: #854d0e;
+      margin-top: 16px;
+      border-left: 4px solid #eab308;
+    }
+    .rtl {
+      direction: rtl;
+      unicode-bidi: embed;
+      display: inline-block;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+    .fehlermeldung {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+    .frage-fehler {
+      border-left: 4px solid #ef4444;
+      background: #fef2f2;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 18px 14px; }
+      h1 { font-size: 1.4rem; }
+      .option { padding: 10px 12px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <h1>in 的格支配</h1>
+    <div class="ziel">
+      🎯 学习目标：根据所在位置和移动目的地，正确选择第三格（Dativ）或第四格（Akkusativ）。
+    </div>
+    <div class="fortschritt">
+      <span>答题进度</span>
+      <span class="badge" id="progressText">0 / 5</span>
+    </div>
+    <div class="progress-bar">
+      <div class="fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <div id="fragenContainer"></div>
+
+    <div class="button-group" id="buttonGroup">
+      <button class="btn" id="submitBtn">交卷</button>
+      <button class="btn secondary" id="resetBtn" style="display:none;">全部重做</button>
+      <button class="btn secondary" id="wrongOnlyBtn" style="display:none;">只练错题</button>
+    </div>
+
+    <div id="ergebnisContainer"></div>
+    <div id="fehlerContainer"></div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 题目数据 ----------
+      const fragen = [
+        {
+          id: 1,
+          frage: '1. Ich bin ___ Schule.',
+          optionen: ['in der', 'in die', 'in dem', 'in den'],
+          richtig: 0, // in der
+          erklaerung: {
+            korrekt: '正确依据：表示“所在位置”，用第三格（Dativ）。Schule 是阴性名词，第三格为 der Schule，所以选 in der。',
+            falsch: [
+              'in die：第四格，表示方向/移动目的地，这里没有移动含义，不合适。',
+              'in dem：Schule 是阴性，不能用 dem。',
+              'in den：den 是复数或阳性第四格，Schule 是阴性单数，不匹配。'
+            ]
+          }
+        },
+        {
+          id: 2,
+          frage: '2. Wir fahren ___ Stadt.',
+          optionen: ['in der', 'in die', 'in dem', 'in den'],
+          richtig: 1, // in die
+          erklaerung: {
+            korrekt: '正确依据：表示“移动目的地”，用第四格（Akkusativ）。Stadt 是阴性名词，第四格为 die Stadt，所以选 in die。',
+            falsch: [
+              'in der：第三格，表示位置，但这里 fahren 表示移动，不合适。',
+              'in dem：Stadt 是阴性，不能用 dem。',
+              'in den：den 是复数或阳性第四格，Stadt 是阴性单数，不匹配。'
+            ]
+          }
+        },
+        {
+          id: 3,
+          frage: '3. Das Buch liegt ___ Tasche.',
+          optionen: ['in der', 'in die', 'in dem', 'in den'],
+          richtig: 0, // in der
+          erklaerung: {
+            korrekt: '正确依据：liegen 表示“躺着/位于”，强调位置，用第三格。Tasche 是阴性，第三格为 der Tasche，所以选 in der。',
+            falsch: [
+              'in die：第四格，表示方向/移动，但 liegen 没有移动，不合适。',
+              'in dem：Tasche 是阴性，不能用 dem。',
+              'in den：den 是复数或阳性第四格，Tasche 是阴性单数，不匹配。'
+            ]
+          }
+        },
+        {
+          id: 4,
+          frage: '4. Die Kinder gehen ___ Park.',
+          optionen: ['in der', 'in die', 'in dem', 'in den'],
+          richtig: 3, // in den
+          erklaerung: {
+            korrekt: '正确依据：gehen 表示“去/走向”，强调移动目的地，用第四格。Park 是阳性名词，第四格为 den Park，所以选 in den。',
+            falsch: [
+              'in der：第三格，表示位置，但 gehen 表示移动，不合适。',
+              'in die：die 是阴性或复数第四格，Park 是阳性单数，不匹配。',
+              'in dem：第三格，表示位置，这里强调移动，不合适。'
+            ]
+          }
+        },
+        {
+          id: 5,
+          frage: '5. Die Katze schläft ___ Korb.',
+          optionen: ['in der', 'in die', 'in dem', 'in den'],
+          richtig: 2, // in dem
+          erklaerung: {
+            korrekt: '正确依据：schlafen 表示“睡觉”，强调所在位置，用第三格。Korb 是阳性名词，第三格为 dem Korb，所以选 in dem。',
+            falsch: [
+              'in der：der 是阴性第三格，Korb 是阳性，不匹配。',
+              'in die：第四格，表示方向/移动，但 schlafen 没有移动，不合适。',
+              'in den：den 是阳性第四格，这里需要第三格，不匹配。'
+            ]
+          }
+        }
+      ];
+
+      // ---------- 状态 ----------
+      let currentFragen = []; // 当前轮次的题目（可能为全部或错题）
+      let userAnswers = {};   // { frageId: selectedIndex }
+      let submitted = false;  // 本轮是否已交卷
+      let round = 1;          // 当前轮次
+      let currentScore = 0;
+      let totalInRound = 0;
+      let wrongIds = [];      // 上一轮错题 id
+
+      // DOM 元素
+      const fragenContainer = document.getElementById('fragenContainer');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const submitBtn = document.getElementById('submitBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const wrongOnlyBtn = document.getElementById('wrongOnlyBtn');
+      const ergebnisContainer = document.getElementById('ergebnisContainer');
+      const fehlerContainer = document.getElementById('fehlerContainer');
+
+      // ---------- 初始化 ----------
+      function initRound(fragenList) {
+        currentFragen = fragenList.map(f => ({ ...f })); // 浅拷贝
+        userAnswers = {};
+        submitted = false;
+        currentScore = 0;
+        totalInRound = currentFragen.length;
+        wrongIds = [];
+
+        // 清除结果和错误提示
+        ergebnisContainer.innerHTML = '';
+        fehlerContainer.innerHTML = '';
+        fehlerContainer.classList.remove('fehlermeldung');
+
+        // 重置按钮显示
+        submitBtn.style.display = 'block';
+        submitBtn.disabled = false;
+        resetBtn.style.display = 'none';
+        wrongOnlyBtn.style.display = 'none';
+
+        renderFragen();
+        updateProgress();
+      }
+
+      // ---------- 渲染题目 ----------
+      function renderFragen() {
+        fragenContainer.innerHTML = '';
+        currentFragen.forEach((frage, idx) => {
+          const card = document.createElement('div');
+          card.className = 'frage-card';
+          card.dataset.frageId = frage.id;
+
+          // 题干
+          const frageTextDiv = document.createElement('div');
+          frageTextDiv.className = 'frage-text';
+          const nrSpan = document.createElement('span');
+          nrSpan.className = 'frage-nr';
+          nrSpan.textContent = (idx + 1);
+          const textSpan = document.createElement('span');
+          textSpan.textContent = frage.frage;
+          frageTextDiv.appendChild(nrSpan);
+          frageTextDiv.appendChild(textSpan);
+          card.appendChild(frageTextDiv);
+
+          // 选项
+          const optionenDiv = document.createElement('div');
+          optionenDiv.className = 'optionen';
+          const buchstaben = ['A', 'B', 'C', 'D'];
+
+          frage.optionen.forEach((optText, optIdx) => {
+            const optDiv = document.createElement('div');
+            optDiv.className = 'option';
+            optDiv.dataset.frageId = frage.id;
+            optDiv.dataset.optIdx = optIdx;
+
+            // 如果已交卷，添加标记
+            if (submitted) {
+              const userChoice = userAnswers[frage.id];
+              const isCorrect = (optIdx === frage.richtig);
+              const isSelected = (userChoice === optIdx);
+              if (isCorrect) {
+                optDiv.classList.add('richtig');
+              } else if (isSelected && !isCorrect) {
+                optDiv.classList.add('falsch');
+              }
+              // 如果选中但正确，也显示正确样式（上面已加）
+              if (isSelected && isCorrect) {
+                optDiv.classList.add('auswahl'); // 额外选中标记
+              }
+            } else {
+              // 未交卷时，显示选中状态
+              if (userAnswers[frage.id] === optIdx) {
+                optDiv.classList.add('selected');
+              }
+            }
+
+            const buchstabeSpan = document.createElement('span');
+            buchstabeSpan.className = 'buchstabe';
+            buchstabeSpan.textContent = buchstaben[optIdx];
+            const textSpanOpt = document.createElement('span');
+            textSpanOpt.className = 'text';
+            textSpanOpt.textContent = optText;
+
+            optDiv.appendChild(buchstabeSpan);
+            optDiv.appendChild(textSpanOpt);
+
+            // 点击事件
+            optDiv.addEventListener('click', () => {
+              if (submitted) return; // 交卷后不可改
+              selectOption(frage.id, optIdx);
+            });
+
+            optionenDiv.appendChild(optDiv);
+          });
+
+          card.appendChild(optionenDiv);
+
+          // 如果已交卷，显示解析
+          if (submitted) {
+            const erklaerungDiv = document.createElement('div');
+            const userChoice = userAnswers[frage.id];
+            const isCorrect = (userChoice === frage.richtig);
+            erklaerungDiv.className = 'erklaerung ' + (isCorrect ? 'richtig-erkl' : 'falsch-erkl');
+
+            const p1 = document.createElement('p');
+            p1.textContent = '你的选择：' + (userChoice !== undefined ? buchstaben[userChoice] + ' ' + frage.optionen[userChoice] : '未选');
+            const p2 = document.createElement('p');
+            p2.textContent = '正确答案：' + buchstaben[frage.richtig] + ' ' + frage.optionen[frage.richtig];
+            p2.style.fontWeight = '600';
+            p2.style.color = '#166534';
+
+            erklaerungDiv.appendChild(p1);
+            erklaerungDiv.appendChild(p2);
+
+            // 正确依据
+            const pKorrekt = document.createElement('p');
+            pKorrekt.textContent = '✅ ' + frage.erklaerung.korrekt;
+            pKorrekt.style.marginTop = '8px';
+            erklaerungDiv.appendChild(pKorrekt);
+
+            // 错误选项解析
+            const falschTexts = frage.erklaerung.falsch;
+            falschTexts.forEach((text, i) => {
+              if (i !== frage.richtig) {
+                const pFalsch = document.createElement('p');
+                pFalsch.textContent = '❌ ' + buchstaben[i] + ' ' + frage.optionen[i] + '：' + text;
+                pFalsch.style.marginTop = '4px';
+                pFalsch.style.fontSize = '0.85rem';
+                pFalsch.style.color = '#991b1b';
+                erklaerungDiv.appendChild(pFalsch);
+              }
+            });
+
+            card.appendChild(erklaerungDiv);
+          }
+
+          fragenContainer.appendChild(card);
+        });
+      }
+
+      // ---------- 选择选项 ----------
+      function selectOption(frageId, optIdx) {
+        if (submitted) return;
+        userAnswers[frageId] = optIdx;
+        // 更新 UI
+        const cards = fragenContainer.querySelectorAll('.frage-card');
+        cards.forEach(card => {
+          if (parseInt(card.dataset.frageId) === frageId) {
+            const opts = card.querySelectorAll('.option');
+            opts.forEach((opt, idx) => {
+              if (idx === optIdx) {
+                opt.classList.add('selected');
+              } else {
+                opt.classList.remove('selected');
+              }
+            });
+          }
+        });
+        updateProgress();
+      }
+
+      // ---------- 更新进度 ----------
+      function updateProgress() {
+        const total = currentFragen.length;
+        const answered = Object.keys(userAnswers).length;
+        progressText.textContent = `${answered} / ${total}`;
+        const percent = total > 0 ? (answered / total) * 100 : 0;
+        progressFill.style.width = percent + '%';
+      }
+
+      // ---------- 交卷 ----------
+      function submitAnswers() {
+        if (submitted) return;
+
+        // 检查漏答
+        const missing = [];
+        currentFragen.forEach(f => {
+          if (userAnswers[f.id] === undefined) {
+            missing.push(f.id);
+          }
+        });
+
+        if (missing.length > 0) {
+          // 提示漏答题号并定位到第一个漏答
+          const missingNumbers = missing.map(id => {
+            const idx = currentFragen.findIndex(f => f.id === id);
+            return idx + 1;
+          });
+          fehlerContainer.className = 'fehlermeldung';
+          fehlerContainer.innerHTML = `⚠️ 还有题目未作答：第 ${missingNumbers.join('、')} 题。请完成后再交卷。`;
+          // 定位到第一个漏答题
+          const firstMissingId = missing[0];
+          const firstMissingCard = fragenContainer.querySelector(`.frage-card[data-frage-id="${firstMissingId}"]`);
+          if (firstMissingCard) {
+            firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstMissingCard.classList.add('frage-fehler');
+            setTimeout(() => {
+              firstMissingCard.classList.remove('frage-fehler');
+            }, 2000);
+          }
+          return;
+        }
+
+        // 清除错误提示
+        fehlerContainer.innerHTML = '';
+        fehlerContainer.className = '';
+
+        // 计算得分
+        let score = 0;
+        currentFragen.forEach(f => {
+          if (userAnswers[f.id] === f.richtig) {
+            score++;
+          }
+        });
+        currentScore = score;
+        totalInRound = currentFragen.length;
+        submitted = true;
+
+        // 记录错题 id
+        wrongIds = currentFragen.filter(f => userAnswers[f.id] !== f.richtig).map(f => f.id);
+
+        // 重新渲染题目（显示解析）
+        renderFragen();
+        updateProgress();
+
+        // 显示结果
+        ergebnisContainer.innerHTML = `
+          <div class="ergebnis-bereich">
+            <div class="ergebnis-score">${score} / ${totalInRound}</div>
+            <div class="ergebnis-detail">得分：${score} 分（每题 1 分）</div>
+          </div>
+        `;
+
+        // 按钮状态
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
+        if (wrongIds.length > 0) {
+          wrongOnlyBtn.style.display = 'block';
+        } else {
+          wrongOnlyBtn.style.display = 'none';
+        }
+      }
+
+      // ---------- 全部重做 ----------
+      function resetAll() {
+        // 重置为全部题目
+        initRound(fragen);
+        // 确保按钮状态
+        submitBtn.style.display = 'block';
+        resetBtn.style.display = 'none';
+        wrongOnlyBtn.style.display = 'none';
+        ergebnisContainer.innerHTML = '';
+        fehlerContainer.innerHTML = '';
+        fehlerContainer.className = '';
+        progressText.textContent = `0 / ${fragen.length}`;
+        progressFill.style.width = '0%';
+      }
+
+      // ---------- 只练错题 ----------
+      function practiceWrong() {
+        if (wrongIds.length === 0) return;
+        // 过滤出当前轮次中错误的题目（注意：wrongIds 来自上一轮，需要从原始题库中取出对应题目）
+        const wrongFragen = fragen.filter(f => wrongIds.includes(f.id));
+        initRound(wrongFragen);
+        // 按钮状态
+        submitBtn.style.display = 'block';
+        resetBtn.style.display = 'none';
+        wrongOnlyBtn.style.display = 'none';
+        ergebnisContainer.innerHTML = '';
+        fehlerContainer.innerHTML = '';
+        fehlerContainer.className = '';
+        progressText.textContent = `0 / ${wrongFragen.length}`;
+        progressFill.style.width = '0%';
+      }
+
+      // ---------- 事件绑定 ----------
+      submitBtn.addEventListener('click', submitAnswers);
+      resetBtn.addEventListener('click', resetAll);
+      wrongOnlyBtn.addEventListener('click', practiceWrong);
+
+      // ---------- 启动 ----------
+      initRound(fragen);
+    })();
+  </script>
+</body>
+</html>
